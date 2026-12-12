@@ -2,6 +2,8 @@
 
 Custom Open-in-Editor integration for **Nuxt (v3 / v4)** and **Vue + Vite** projects.
 
+> Custom Open-in-Editor integration for Nuxt DevTools (monorepo path resolution + RPC hook) and Vue + Vite (HTTP proxy middleware).
+
 - **Nuxt (`nuxt-devtools`):** Fixes relative monorepo paths emitted by `vite-plugin-vue-tracer` (resolving against `workspaceDir` instead of `process.cwd()`) and hooks into `devtools:initialized` (`rpc.functions.openInEditor` + `openInEditorHooks`) to forward requests to an external `open-in-editor-server` with automatic fallback to local `launch-editor`.
 - **Vue + Vite (Standalone):** Intercepts `/__open-in-editor` HTTP requests in Vite's dev server middleware stack and forwards them to an external `open-in-editor-server` with automatic fallback to Vite's built-in handler.
 
