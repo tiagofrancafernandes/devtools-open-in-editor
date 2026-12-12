@@ -1,0 +1,42 @@
+{
+    "name": "@tf2/devtools-open-in-editor",
+    "version": "1.0.0",
+    "description": "Custom Open-in-Editor integration for Nuxt DevTools (monorepo path resolution + RPC hook) and Vue + Vite (HTTP proxy middleware).",
+    "type": "module",
+    "main": "./src/module.ts",
+    "exports": {
+        ".": "./src/module.ts",
+        "./nuxt": "./src/module.ts",
+        "./vite": "./src/vite.ts"
+    },
+    "files": [
+        "src",
+        "README.md"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/tiagofrancafernandes/devtools-open-in-editor.git"
+    },
+    "keywords": [
+        "nuxt",
+        "nuxt-devtools",
+        "vue",
+        "vite",
+        "monorepo",
+        "open-in-editor",
+        "vscode"
+    ],
+    "license": "MIT",
+    "peerDependencies": {
+        "nuxt": "^3.0.0 || ^4.0.0",
+        "vite": "^5.0.0 || ^6.0.0 || ^7.0.0"
+    },
+    "peerDependenciesMeta": {
+        "nuxt": {
+            "optional": true
+        },
+        "vite": {
+            "optional": true
+        }
+    }
+}
