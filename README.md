@@ -26,7 +26,7 @@ devtools-open-in-editor/
 
 1. **Copy this folder to a standalone repository:**
    ```bash
-   cp -r no-commit/custom-open-in-editor-path ~/projects/devtools-open-in-editor
+   cp -r custom-open-in-editor-path ~/projects/devtools-open-in-editor
    cd ~/projects/devtools-open-in-editor
    git init
    git add .
