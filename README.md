@@ -58,6 +58,27 @@ pnpm add -D github:tiagofrancafernandes/devtools-open-in-editor
 
 *(Or `npm install -D github:tiagofrancafernandes/devtools-open-in-editor`)*
 
+### Updating to the Latest Commit
+
+Since the package is installed directly from GitHub, update to the latest commit on the default branch with:
+
+```bash
+# Single project (pnpm)
+pnpm update @tf2/devtools-open-in-editor
+
+# Monorepo workspace (pnpm)
+pnpm --filter <workspace-package> update @tf2/devtools-open-in-editor
+
+# Or using npm
+npm update @tf2/devtools-open-in-editor
+```
+
+> If `pnpm` serves a cached tarball of the previous commit, force re-fetching from GitHub with:
+>
+> ```bash
+> pnpm add -D github:tiagofrancafernandes/devtools-open-in-editor --force
+> ```
+
 ---
 
 ## Usage: Nuxt (v3 / v4)
@@ -88,9 +109,26 @@ export default defineNuxtConfig({
                 editor: 'code',
                 // projectRoot: '/custom/monorepo/root', // defaults to nuxt.options.workspaceDir
                 timeoutMs: 500,
+                params: {
+                    profile: 'my-app',
+                },
             },
         ],
     ],
+});
+```
+
+Or using the top-level `devtoolsOpenInEditor` key in `nuxt.config.ts`:
+
+```ts
+export default defineNuxtConfig({
+    devtools: { enabled: true },
+    modules: ['@tf2/devtools-open-in-editor/nuxt'],
+    devtoolsOpenInEditor: {
+        openInEditorUrl: 'http://host.docker.internal:3333?profile=my-app',
+        editor: 'code',
+        timeoutMs: 500,
+    },
 });
 ```
 
@@ -153,3 +191,19 @@ export default defineConfig({
 | :--- | :--- | :--- |
 | `LAUNCH_EDITOR` | `code` | Editor binary/identifier used by local `launch-editor` and forwarded to the external server |
 | `OPEN_IN_EDITOR_URL` | `http://host.docker.internal:3333` | External `open-in-editor-server` URL (falls back to local handler if unreachable) |
+
+---
+
+## Troubleshooting
+
+### `NUXT_B8015: A Nuxt module must be a function or a string to import. Received: object`
+
+When passing options inline inside `modules` in `nuxt.config.ts`, wrap the module name and its options object in a **tuple** `[module, options]` (nested array), not as two separate items:
+
+```ts
+// Wrong
+modules: ['@tf2/devtools-open-in-editor/nuxt', { editor: 'code' }]
+
+// Correct
+modules: [['@tf2/devtools-open-in-editor/nuxt', { editor: 'code' }]]
+```

@@ -24,6 +24,11 @@ export interface ViteOpenInEditorOptions {
      * Defaults to `500`.
      */
     timeoutMs?: number;
+
+    /**
+     * Extra query parameters appended to the open-in-editor server URL (e.g. `{ profile: 'aurea-web' }`).
+     */
+    params?: Record<string, string>;
 }
 
 export function customOpenInEditorVitePlugin(options: ViteOpenInEditorOptions = {}) {
@@ -41,17 +46,28 @@ export function customOpenInEditorVitePlugin(options: ViteOpenInEditorOptions = 
                 route: '/__open-in-editor',
                 handle: async (req, res, next) => {
                     const baseUrl =
-                        options.openInEditorUrl ||
-                        process.env.OPEN_IN_EDITOR_URL ||
-                        'http://host.docker.internal:3333';
+                        options.openInEditorUrl || process.env.OPEN_IN_EDITOR_URL || 'http://host.docker.internal:3333';
 
                     try {
                         const url = new URL(req.url || '/', 'http://localhost');
                         const target = new URL(baseUrl);
-                        target.search = url.search;
+
+                        for (const [key, value] of url.searchParams.entries()) {
+                            target.searchParams.set(key, value);
+                        }
+
+                        if (options.params) {
+                            for (const [key, value] of Object.entries(options.params)) {
+                                target.searchParams.set(key, value);
+                            }
+                        }
+
                         target.searchParams.set('project_root', options.projectRoot || process.cwd());
                         target.searchParams.set('editor', options.editor || process.env.LAUNCH_EDITOR || 'code');
-                        target.searchParams.set('dry_run', '0');
+
+                        if (!target.searchParams.has('dry_run')) {
+                            target.searchParams.set('dry_run', '0');
+                        }
 
                         const response = await fetch(target.toString(), {
                             signal: AbortSignal.timeout(options.timeoutMs ?? 500),

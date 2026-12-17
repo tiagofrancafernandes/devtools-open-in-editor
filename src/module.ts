@@ -25,6 +25,11 @@ export interface ModuleOptions {
      * Defaults to `500`.
      */
     timeoutMs?: number;
+
+    /**
+     * Extra query parameters appended to the open-in-editor server URL (e.g. `{ profile: 'aurea-web' }`).
+     */
+    params?: Record<string, string>;
 }
 
 interface DevToolsContext {
@@ -40,6 +45,7 @@ interface NuxtLike {
     options: {
         dev: boolean;
         workspaceDir: string;
+        devtoolsOpenInEditor?: ModuleOptions;
     };
     devtools?: DevToolsContext;
     hook: (name: string, fn: () => void) => void;
@@ -53,9 +59,18 @@ export default function customOpenInEditorPathModule(options: ModuleOptions = {}
         return;
     }
 
+    const resolvedOptions: ModuleOptions = {
+        ...nuxt.options.devtoolsOpenInEditor,
+        ...options,
+        params: {
+            ...nuxt.options.devtoolsOpenInEditor?.params,
+            ...options.params,
+        },
+    };
+
     nuxt.hook('devtools:initialized', () => {
         const rpcFunctions = nuxt.devtools?.rpc?.functions;
-        const projectRoot = options.projectRoot || nuxt.options.workspaceDir;
+        const projectRoot = resolvedOptions.projectRoot || nuxt.options.workspaceDir;
 
         if (!rpcFunctions?.openInEditor) {
             return;
@@ -81,19 +96,29 @@ export default function customOpenInEditorPathModule(options: ModuleOptions = {}
         if (Array.isArray(openInEditorHooks)) {
             openInEditorHooks.unshift(async (filePath: string) => {
                 const baseUrl =
-                    options.openInEditorUrl ||
+                    resolvedOptions.openInEditorUrl ||
                     process.env.OPEN_IN_EDITOR_URL ||
                     'http://host.docker.internal:3333';
 
                 try {
                     const target = new URL(baseUrl);
+
+                    if (resolvedOptions.params) {
+                        for (const [key, value] of Object.entries(resolvedOptions.params)) {
+                            target.searchParams.set(key, value);
+                        }
+                    }
+
                     target.searchParams.set('file', filePath);
                     target.searchParams.set('project_root', projectRoot);
-                    target.searchParams.set('editor', options.editor || process.env.LAUNCH_EDITOR || 'code');
-                    target.searchParams.set('dry_run', '0');
+                    target.searchParams.set('editor', resolvedOptions.editor || process.env.LAUNCH_EDITOR || 'code');
+
+                    if (!target.searchParams.has('dry_run')) {
+                        target.searchParams.set('dry_run', '0');
+                    }
 
                     const response = await fetch(target.toString(), {
-                        signal: AbortSignal.timeout(options.timeoutMs ?? 500),
+                        signal: AbortSignal.timeout(resolvedOptions.timeoutMs ?? 500),
                     });
 
                     return response.ok;
